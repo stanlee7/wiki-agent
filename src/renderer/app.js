@@ -134,7 +134,22 @@ $('#saveBtn').onclick = async () => { await window.wa.save(current.path, $('#edi
 function line(text, cls) {
   const log = $('#log');
   const atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 30;
-  const span = el('span', cls || '', text);
+  const span = el('span', cls || '');
+  if (cls) span.textContent = text;
+  else {
+    // Agent output: citations become chips that open the source at its line, like in a page.
+    let last = 0;
+    for (const m of text.matchAll(CITE)) {
+      span.append(text.slice(last, m.index));
+      const [file, loc] = m[1].split('#');
+      const a = el('a', 'cite', `${file.replace(/^raw\//, '').replace(/^wiki\//, '')}${loc ? ' #' + loc : ''}`);
+      a.title = m[1];
+      a.onclick = () => { const ln = loc && loc.match(/L(\d+)/); openFile(file.startsWith('wiki/') && !file.endsWith('.md') ? file + '.md' : file, ln ? +ln[1] : 0); };
+      span.appendChild(a);
+      last = m.index + m[0].length;
+    }
+    span.append(text.slice(last));
+  }
   log.appendChild(span);
   if (atBottom) log.scrollTop = log.scrollHeight;
 }

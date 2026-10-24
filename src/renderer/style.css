@@ -299,3 +299,4 @@ code { color: var(--orange); font-family: var(--mono); }
 #status .w { color: var(--orange); }
 .col .head .dim { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 #treeCol .head { white-space: nowrap; }
+.log a.cite { display: inline-block; font: 11px var(--mono); color: var(--green); background: #1f2d22; border: 1px solid #2f4a35; border-radius: 999px; padding: 0 6px; margin: 0 2px; cursor: pointer; white-space: nowrap; }

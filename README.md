@@ -13,6 +13,10 @@ Wiki Agent is a companion to any Markdown vault (Obsidian included). You point i
 
 > Status: v0.1 prototype, Windows. Built on the agent runner from [Agent Workbench](https://github.com/stanlee7/agent-workbench).
 
+![A customer page the agent wrote: every sentence carries a citation chip that opens the source at its line](docs/page.png)
+
+![Ask: the answer cites its sources and never writes a page](docs/ask.png)
+
 ## Folder layout
 
 ```
