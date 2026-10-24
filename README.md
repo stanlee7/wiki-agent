@@ -27,7 +27,15 @@ your-folder/
   _log/         one JSON line per write: when, which page, which agent, why
 ```
 
-## Run it
+## Install
+
+**Windows:** download `Wiki Agent-<version>-win-x64.exe` from [Releases](https://github.com/stanlee7/wiki-agent/releases) and run it. Not code-signed, so SmartScreen shows "Windows protected your PC": **More info**, then **Run anyway**. Per-user install.
+
+**macOS:** no build yet; run from source below.
+
+Either way you need at least one CLI installed and signed in (`claude`, `codex`, `agy`); the app only launches them.
+
+## Run from source
 
 Requirements: Node 20+, and whichever CLI you use, signed in (`claude`, `codex`, `agy`). For pdf/docx/xlsx conversion, Python with `markitdown` (`pip install markitdown`).
 
@@ -45,6 +53,13 @@ agy mcp add wiki http://127.0.0.1:7789/mcp
 ```
 
 Try it on the sample company: connect `samples/hanbit` (copy it first; the agent writes into it), press **정리하기**, approve the pages, then ask 「한라모터스에 11월에 뭘 납품하기로 했고 지금 문제가 뭐야?」.
+
+## Build an installer
+
+```bash
+npm run dist:win   # Windows NSIS installer, output in dist/
+npm run dist:mac   # macOS dmg, on a Mac
+```
 
 ## Tools the agent gets
 
