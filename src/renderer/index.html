@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+  <title>Wiki Agent</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="brand">Wiki<b>Agent</b></div>
+    <button id="pick" class="folder"><span class="ico">📁</span><b id="folderName">Connect a folder…</b><span id="folderStats" class="dim"></span></button>
+    <select id="agent" title="Which CLI agent does the work"></select>
+    <button id="ingest" class="primary" title="Fold new sources into the wiki">정리하기</button>
+    <button id="askBtn" title="Ask a question, answered with citations">묻기</button>
+    <button id="lintBtn" title="Check links, citations, schema, personal data">검사하기</button>
+    <button id="history">History</button>
+  </header>
+
+  <main id="main">
+    <aside class="col" id="treeCol">
+      <div class="head">폴더 <span class="dim" id="treeHint">raw/ 원본은 읽기만, wiki/는 에이전트가 씀</span></div>
+      <div class="tree" id="tree"><div class="empty">폴더를 연결하면 raw/, wiki/, _schema.md 가 만들어져요.</div></div>
+    </aside>
+
+    <section class="col" id="docCol">
+      <div class="head"><span id="docPath" class="path">아무 파일도 열지 않음</span><span class="dim" id="docMeta"></span><span class="spacer"></span><button id="editBtn" hidden>편집</button><button id="saveBtn" class="primary" hidden>저장</button><button id="cancelBtn" hidden>취소</button></div>
+      <div class="doc" id="doc"><div class="empty">왼쪽에서 파일을 고르세요. 위키 페이지의 출처 칩을 누르면 원본 그 줄로 가요.</div></div>
+      <textarea id="editor" hidden spellcheck="false"></textarea>
+    </section>
+
+    <section class="col agent" id="agentCol">
+      <div class="head">에이전트 <span class="dim" id="agentState">idle</span><span class="spacer"></span><button id="stopBtn" class="stop" hidden>Stop</button></div>
+      <form class="ask" id="askForm">
+        <span class="caret">›</span>
+        <textarea id="askInput" rows="2" placeholder="묻기: 질문을 쓰고 Enter · 정리하기와 검사하기에는 덧붙일 지시(선택)"></textarea>
+      </form>
+      <div class="approvals" id="approvals"></div>
+      <div class="log" id="log"></div>
+    </section>
+  </main>
+
+  <section id="lintView" hidden>
+    <div class="board-head">
+      <div><div class="kicker">검사 결과</div><h2 id="lintTitle">검사하기</h2></div>
+      <div class="board-actions"><button id="lintAgain">다시 검사</button><button id="lintFix" class="primary">에이전트에게 고치게 하기</button><button id="closeLint">닫기</button></div>
+    </div>
+    <div id="lintSummary" class="muted"></div>
+    <table class="cmp lint"><thead><tr><th class="c-lv">수준</th><th class="c-kind">종류</th><th class="c-where">어디</th><th>내용</th><th class="c-act"></th></tr></thead><tbody id="lintRows"></tbody></table>
+  </section>
+
+  <section id="historyView" hidden>
+    <div class="board-head">
+      <div><div class="kicker">History</div><h2>이 폴더에서 바뀐 것</h2></div>
+      <div class="board-actions"><button id="openFolder">폴더 열기</button><button id="closeHistory">닫기</button></div>
+    </div>
+    <table class="cmp history"><thead><tr><th class="c-when">언제</th><th class="c-act2">무엇</th><th>페이지 / 원본</th><th class="c-who">누가</th><th>이유</th></tr></thead><tbody id="historyRows"></tbody></table>
+  </section>
+
+  <footer id="status"></footer>
+  <script src="vendor/marked.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

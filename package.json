@@ -1,0 +1,19 @@
+{
+  "name": "wiki-agent",
+  "version": "0.1.0",
+  "description": "A companion app for your Markdown wiki: connect a folder, let CLI agents (Claude Code, Codex, Antigravity) build and maintain the wiki from your source documents, with a citation on every sentence and your approval on every write.",
+  "main": "src/main.js",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron ."
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "marked": "^15.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "electron": "^38.8.6"
+  }
+}
