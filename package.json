@@ -70,5 +70,8 @@
       "category": "public.app-category.productivity"
     },
     "publish": null
+  },
+  "bin": {
+    "wiki": "bin/wiki.js"
   }
 }

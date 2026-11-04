@@ -54,6 +54,21 @@ agy mcp add wiki http://127.0.0.1:7789/mcp
 
 Try it on the sample company: connect `samples/hanbit` (copy it first; the agent writes into it), press **정리하기**, approve the pages, then ask 「한라모터스에 11월에 뭘 납품하기로 했고 지금 문제가 뭐야?」.
 
+## Terminal mode (no window)
+
+The same wiki, MCP server and agent runner, for scripts, schedules and agents that live in a terminal. Writes are approved automatically and logged in `_log/`; keep the folder in git and review the diff.
+
+```bash
+npm install --omit=dev
+node bin/wiki.js <folder> search "한라모터스"          # path#line hits in wiki/ and raw/
+node bin/wiki.js <folder> fold --agent codex           # fold pending raw/ sources into pages, then lint
+node bin/wiki.js <folder> ask "11월 납품 문제가 뭐야?"  # answer with citations, writes refused
+node bin/wiki.js <folder> lint | list | read <path> | log
+node bin/wiki.js <folder> serve --port 7789            # MCP only, for any client
+```
+
+Codex runs with `-s read-only`, so the only way it can change the folder is `write_page` through the wiki MCP.
+
 ## Build an installer
 
 ```bash
