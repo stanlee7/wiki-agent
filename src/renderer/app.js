@@ -263,6 +263,33 @@ async function openHistory() {
   openOverlay('#historyView');
 }
 $('#history').onclick = openHistory;
+
+/* ---------- graph view ---------- */
+
+async function openGraph() {
+  if (!root) { alertLine('먼저 폴더를 연결하세요.'); return; }
+  const g = await window.wa.graph();
+  if (!g) return;
+  openOverlay('#graphView');
+  $('#graphSearch').value = ''; $('#graphOrphans').checked = true;
+  window.GraphView.mount($('#graphCanvas'));
+  const info = window.GraphView.load(g, p => { closeOverlay(); openFile(p); });
+  $('#graphTitle').textContent = `페이지 ${info.nodes} · 링크 ${info.links} · 고아 ${info.orphans}`;
+  const lg = $('#graphLegend'); lg.textContent = '';
+  const count = {}; for (const n of g.nodes) count[n.group] = (count[n.group] || 0) + 1;
+  for (const [grp, color] of info.groups) {
+    const b = el('button'); b.style.setProperty('--c', color);
+    b.append(el('span', 'sw'), el('span', null, grp || '(맨 위)'), el('span', 'n', String(count[grp])));
+    b.title = '눌러서 이 폴더 숨기기/보이기';
+    b.onclick = () => b.classList.toggle('off', !window.GraphView.toggleGroup(grp));
+    lg.appendChild(b);
+  }
+}
+$('#graphBtn').onclick = openGraph;
+$('#closeGraph').onclick = closeOverlay;
+$('#graphFit').onclick = () => window.GraphView.fit();
+$('#graphSearch').addEventListener('input', e => window.GraphView.setQuery(e.target.value));
+$('#graphOrphans').onchange = e => window.GraphView.setOrphans(e.target.checked);
 $('#closeHistory').onclick = closeOverlay;
 $('#openFolder').onclick = () => window.wa.showFolder();
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeOverlay(); });

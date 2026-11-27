@@ -300,3 +300,19 @@ code { color: var(--orange); font-family: var(--mono); }
 .col .head .dim { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 #treeCol .head { white-space: nowrap; }
 .log a.cite { display: inline-block; font: 11px var(--mono); color: var(--green); background: #1f2d22; border: 1px solid #2f4a35; border-radius: 999px; padding: 0 6px; margin: 0 2px; cursor: pointer; white-space: nowrap; }
+
+/* graph view: neural look on a deep navy field */
+:root { --graph-bg: #070b16; --graph-bg-glow: #121a33; }
+#graphView { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 14px 16px 10px; background: var(--graph-bg); }
+#graphView .board-actions { align-items: center; }
+#graphSearch { font: 12px var(--mono); color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; width: 200px; outline: 0; }
+#graphSearch:focus { border-color: #5c6370; }
+#graphView .check { display: flex; gap: 4px; align-items: center; font: 12px var(--ui); color: var(--dim); cursor: pointer; white-space: nowrap; }
+#graphView .check input { accent-color: var(--orange); }
+#graphLegend { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+#graphLegend button { display: flex; gap: 6px; align-items: center; background: transparent; border-color: var(--line-soft); }
+#graphLegend button .sw { width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 6px var(--c); }
+#graphLegend button.off { opacity: 0.35; }
+#graphLegend button .n { color: var(--faint); }
+#graphCanvas { flex: 1; min-height: 0; width: 100%; border: 1px solid #1a2240; border-radius: 8px; cursor: grab; touch-action: none; }
+#graphHint { font: 11px var(--ui); padding-top: 6px; }

@@ -9,6 +9,7 @@ Wiki Agent is a companion to any Markdown vault (Obsidian included). You point i
 - **One page of ontology.** `_schema.md` says what entities exist, how they relate, and what the rules are. The agent reads it before writing; the linter checks pages against it.
 - **Ask with sources.** 묻기 answers from the wiki, cites every sentence, and never writes.
 - **Lint.** Broken links, numbers without a source, entities outside the schema, personal data: checked in code. Conflicting or stale facts: handed to the agent.
+- **Graph view.** 그래프 shows pages as glowing neurons and `[[links]]` as synapses: color by folder, size by link count, hover to light the neighbors, click to open, search and an orphan toggle.
 - **Your folder, your files.** Plain Markdown with `[[wikilinks]]`. Open the same folder in Obsidian; nothing breaks. Local only, no server, no account.
 
 > Status: v0.1 prototype, Windows. Built on the agent runner from [Agent Workbench](https://github.com/stanlee7/agent-workbench).

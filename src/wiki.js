@@ -143,6 +143,26 @@ export class Wiki {
     return null;
   }
 
+  // Pages as nodes, [[links]] between them as edges, for the graph view. One pass over wiki/.
+  graph() {
+    const names = this.pageNames();
+    const byLower = new Map(), byLeaf = new Map();
+    for (const n of names) { byLower.set(n.toLowerCase(), n); const leaf = n.split('/').pop(); if (!byLeaf.has(leaf)) byLeaf.set(leaf, n); }
+    const resolve = raw => { const n = raw.trim(); return byLower.get(n.toLowerCase()) || byLeaf.get(n) || null; };
+    const nodes = names.map(n => ({ id: n, label: n.split('/').pop(), group: n.includes('/') ? n.slice(0, n.indexOf('/')) : '' }));
+    const seen = new Set(), links = [];
+    for (const n of names) {
+      for (const m of this.read(`wiki/${n}.md`).matchAll(WIKILINK)) {
+        const t = resolve(m[1]);
+        if (!t || t === n) continue;
+        const key = n < t ? `${n}\u0000${t}` : `${t}\u0000${n}`;
+        if (seen.has(key)) continue;
+        seen.add(key); links.push({ source: n, target: t });
+      }
+    }
+    return { nodes, links };
+  }
+
   backlinks(pageName) {
     const out = [];
     for (const f of this.files('wiki')) {

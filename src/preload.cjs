@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld('wa', {
   save: (rel, text) => ipcRenderer.invoke('file:save', { rel, text }),
   resolveLink: name => ipcRenderer.invoke('link:resolve', name),
   convert: rel => ipcRenderer.invoke('file:convert', rel),
+  graph: () => ipcRenderer.invoke('graph:data'),
   lint: () => ipcRenderer.invoke('lint:run'),
   logs: () => ipcRenderer.invoke('logs'),
   run: (agentId, action, input, followUp) => ipcRenderer.send('agent:run', { agentId, action, input, followUp }),

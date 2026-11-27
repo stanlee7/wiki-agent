@@ -81,6 +81,7 @@ ipcMain.handle('file:save', (_e, { rel, text }) => {
 });
 ipcMain.handle('link:resolve', (_e, name) => wiki ? wiki.resolveLink(name) : null);
 ipcMain.handle('file:convert', (_e, rel) => { try { const out = wiki.convert(rel); send('wiki:tree', wiki.tree()); return { ok: true, out }; } catch (e) { return { ok: false, error: e.message }; } });
+ipcMain.handle('graph:data', () => wiki ? wiki.graph() : null);
 ipcMain.handle('lint:run', () => wiki ? wiki.lint() : null);
 ipcMain.handle('logs', () => wiki ? wiki.logs(300) : []);
 
@@ -143,7 +144,9 @@ app.whenReady().then(() => {
   });
   win.maximize();
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
-  const argFolder = process.argv.find((a, i) => i > 0 && process.argv[i - 1] === '--folder');
+  // --folder <dir>, or a plain folder path after the app path (npx electron . <dir>).
+  const argFolder = process.argv.find((a, i) => i > 0 && process.argv[i - 1] === '--folder')
+    || process.argv.slice(2).find(a => !a.startsWith('-') && fs.existsSync(a) && fs.statSync(a).isDirectory());
   win.webContents.once('did-finish-load', () => { if (argFolder || settings.lastFolder) { try { openFolder(argFolder || settings.lastFolder); } catch {} } });
 });
 

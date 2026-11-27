@@ -14,6 +14,7 @@
     <button id="ingest" class="primary" title="Fold new sources into the wiki">정리하기</button>
     <button id="askBtn" title="Ask a question, answered with citations">묻기</button>
     <button id="lintBtn" title="Check links, citations, schema, personal data">검사하기</button>
+    <button id="graphBtn" title="Pages and their [[links]] as a graph">그래프</button>
     <button id="history">History</button>
   </header>
 
@@ -57,8 +58,28 @@
     <table class="cmp history"><thead><tr><th class="c-when">언제</th><th class="c-act2">무엇</th><th>페이지 / 원본</th><th class="c-who">누가</th><th>이유</th></tr></thead><tbody id="historyRows"></tbody></table>
   </section>
 
+  <section id="graphView" hidden>
+    <div class="board-head">
+      <div><div class="kicker">그래프</div><h2 id="graphTitle">페이지와 링크</h2></div>
+      <div class="board-actions">
+        <input id="graphSearch" type="search" placeholder="페이지 이름으로 거르기" spellcheck="false">
+        <label class="check"><input type="checkbox" id="graphOrphans" checked> 고아 노드</label>
+        <button id="graphFit" title="화면에 맞추기 (더블클릭도 같음)">맞추기</button>
+        <button id="closeGraph">돌아가기</button>
+      </div>
+    </div>
+    <div id="graphLegend"></div>
+    <canvas id="graphCanvas"></canvas>
+    <div id="graphHint" class="dim">휠로 확대 · 빈 곳 끌어 옮기기 · 노드 끌기 · 올리면 이웃만 밝게 · 클릭하면 페이지 열기</div>
+  </section>
+
   <footer id="status"></footer>
   <script src="vendor/marked.min.js"></script>
+  <script src="vendor/d3-dispatch.min.js"></script>
+  <script src="vendor/d3-quadtree.min.js"></script>
+  <script src="vendor/d3-timer.min.js"></script>
+  <script src="vendor/d3-force.min.js"></script>
+  <script src="graph.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
