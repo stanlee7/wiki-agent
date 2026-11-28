@@ -7,7 +7,7 @@
   let canvas, ctx, sim, data, onOpen;
   let all = [], edges = [], shown = [], shownEdges = [];
   let view = { x: 0, y: 0, k: 1 };
-  let hover = null, drag = null, raf = 0, dirty = true;
+  let hover = null, pinned = null, drag = null, raf = 0, dirty = true;   // pinned: the page open beside the graph
   let query = '', showOrphans = true;
   const hiddenGroups = new Set();
   const groupColor = new Map();
@@ -142,9 +142,18 @@
     g.fillStyle = grd; g.fillRect(0, 0, S, S);
     sprites.set(color, c); return c;
   }
+  // Each synapse bends its own way: side and depth come from a hash of its two ids, so the layout is
+  // the same every time. Short edges stay almost straight, long ones curve a little.
+  const bendOf = e => {
+    let h = 2166136261;
+    for (const c of e.source.id + '\u0000' + e.target.id) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+    h >>>= 0;
+    return (h & 1 ? 1 : -1) * (0.04 + ((h >>> 1) % 1000) / 1000 * 0.12);
+  };
   const ctrl = e => {
     const dx = e.target.x - e.source.x, dy = e.target.y - e.source.y;
-    return { x: (e.source.x + e.target.x) / 2 - dy * 0.14, y: (e.source.y + e.target.y) / 2 + dx * 0.14 };
+    const b = (e.bend ??= bendOf(e)) * Math.min(1, Math.max(0, (Math.hypot(dx, dy) - 25) / 140));
+    return { x: (e.source.x + e.target.x) / 2 - dy * b, y: (e.source.y + e.target.y) / 2 + dx * b };
   };
   const bez = (a, c, b, t) => ({ x: (1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * c.x + t * t * b.x, y: (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * c.y + t * t * b.y });
   let hoverAt = 0;
@@ -165,7 +174,7 @@
     ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
     ctx.setTransform(dpr * view.k, 0, 0, dpr * view.k, dpr * view.x, dpr * view.y);
 
-    const focus = hover;
+    const focus = hover || pinned;
     if (focus && focus !== draw.lastFocus) hoverAt = now;
     draw.lastFocus = focus;
     const lit = focus ? new Set([focus, ...focus.nb]) : null;
@@ -235,6 +244,19 @@
     ctx.globalAlpha = 1;
   }
 
+  // glide the view so a node sits in the middle, zoom unchanged
+  function panTo(n) {
+    const r = canvas.getBoundingClientRect(), tx = r.width / 2 - n.x * view.k, ty = r.height / 2 - n.y * view.k;
+    if (reduceMotion.matches) { view.x = tx; view.y = ty; dirty = true; return; }
+    const x0 = view.x, y0 = view.y, t0 = performance.now();
+    const step = now => {
+      const t = Math.min(1, (now - t0) / 250), e = 1 - (1 - t) ** 3;
+      view.x = x0 + (tx - x0) * e; view.y = y0 + (ty - y0) * e; dirty = true;
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
   window.GraphView = {
     mount(el) { if (!canvas) { setup(el); resize(); } if (!raf) draw(); },
     load,
@@ -246,6 +268,14 @@
       view.k = Math.max(view.k, 1.4); view.x = r.width / 2 - n.x * view.k; view.y = r.height / 2 - n.y * view.k;
       hover = n; dirty = true; return true;
     },
+    // keep one page lit while the pointer is elsewhere (split mode); null clears it
+    select(id, centre) {
+      const n = id == null ? null : all.find(x => x.id === id);
+      pinned = n || null; dirty = true;
+      if (n && centre && canvas && n.x != null) panTo(n);
+      return !!n;
+    },
+    selected: () => pinned?.id ?? null,
     setQuery(q) { query = q.trim().toLowerCase(); applyFilter(false); },
     setOrphans(on) { showOrphans = on; applyFilter(false); },
     toggleGroup(g) { hiddenGroups.has(g) ? hiddenGroups.delete(g) : hiddenGroups.add(g); applyFilter(false); return !hiddenGroups.has(g); },

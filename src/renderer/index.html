@@ -24,6 +24,7 @@
       <div class="tree" id="tree"><div class="empty">폴더를 연결하면 raw/, wiki/, _schema.md 가 만들어져요.</div></div>
     </aside>
 
+    <div id="splitter" hidden title="끌어서 비율 조절, 두 번 누르면 반반"></div>
     <section class="col" id="docCol">
       <div class="head"><button id="backGraph" hidden title="그래프로 돌아가기, 이 페이지 위치로 (G)">← 그래프</button><span id="docPath" class="path">아무 파일도 열지 않음</span><span class="dim" id="docMeta"></span><span class="spacer"></span><button id="editBtn" hidden>편집</button><button id="saveBtn" class="primary" hidden>저장</button><button id="cancelBtn" hidden>취소</button></div>
       <div class="doc" id="doc"><div class="empty">왼쪽에서 파일을 고르세요. 위키 페이지의 출처 칩을 누르면 원본 그 줄로 가요.</div></div>
@@ -65,6 +66,7 @@
         <input id="graphSearch" type="search" placeholder="페이지 이름으로 거르기" spellcheck="false">
         <label class="check"><input type="checkbox" id="graphOrphans" checked> 고아 노드</label>
         <button id="graphFit" title="화면에 맞추기 (더블클릭도 같음)">맞추기</button>
+        <button id="graphSplit" aria-pressed="false" title="그래프와 페이지를 나란히 보기">나란히</button>
         <button id="closeGraph">돌아가기</button>
       </div>
     </div>

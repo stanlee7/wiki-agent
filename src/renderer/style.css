@@ -316,3 +316,27 @@ code { color: var(--orange); font-family: var(--mono); }
 #graphLegend button .n { color: var(--faint); }
 #graphCanvas { flex: 1; min-height: 0; width: 100%; border: 1px solid #1a2240; border-radius: 8px; cursor: grab; touch-action: none; }
 #graphHint { font: 11px var(--ui); padding-top: 6px; }
+
+/* folding tree: folder heads open and shut their contents */
+.tree .fh { cursor: pointer; user-select: none; }
+.tree .grp.fh { display: flex; gap: 4px; align-items: baseline; border-radius: 4px; }
+.tree .grp.fh:hover { color: var(--ink); }
+.tree .item.dir.fh { justify-content: flex-start; gap: 4px; cursor: pointer; }
+.tree .item.dir.fh:hover { color: var(--ink); }
+.tree .tw { display: inline-block; width: 10px; flex: none; color: var(--faint); transition: transform 150ms ease; }
+.tree .fh.open .tw { transform: rotate(90deg); }
+.tree .fold { overflow: hidden; transition: height 150ms ease; }
+.tree .fold .item { padding-left: 20px; } .tree .fold .fold .item { padding-left: 34px; }
+@media (prefers-reduced-motion: reduce) { .tree .tw, .tree .fold { transition: none; } }
+
+/* split mode: graph | page in the middle column, the bar between them drags */
+#main.split { grid-template-columns: 280px minmax(0, var(--gfr, 1fr)) 5px minmax(0, var(--dfr, 1fr)) 460px; }
+#main.split #graphView { min-width: 0; padding: 8px 10px 8px; }
+#main.split #graphView .board-head { flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+#main.split #graphView .kicker, #main.split #graphHint { display: none; }
+#main.split #graphView .board-actions { flex-wrap: wrap; flex: 1 1 auto; justify-content: flex-end; }
+#main.split #graphSearch { width: 130px; }
+#main.split #graphView h2 { font-size: 12.5px; white-space: nowrap; }
+#splitter { background: var(--frame); cursor: col-resize; }
+#splitter:hover, #splitter.drag { background: var(--line); }
+#graphSplit.on { border-color: var(--orange); color: var(--orange); }

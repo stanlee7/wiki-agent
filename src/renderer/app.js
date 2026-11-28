@@ -9,45 +9,91 @@ let editing = false;
 let overlay = null;
 let lastLint = null;
 let fromGraph = null;      // page opened from the graph, so the doc view can go back to it
+let graphSide = false;     // graph shown beside the page (split mode) rather than over everything
+let graphPicked = null;    // page just clicked in the side graph, which needs no re-centring
 let agentBusy = false;
 const colors = {};
 
 /* ---------- tree ---------- */
+
+// Folded folders by key ('raw', 'wiki', 'wiki/결정'), remembered across launches.
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+const folded = new Set(store.get('wa.folded', []));
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+// Open or shut one folder body; only a click animates, a re-render just sets the state.
+function setFold(head, body, open, animate) {
+  head.classList.toggle('open', open);
+  body.classList.toggle('shut', !open);
+  if (!animate || reduceMotion.matches) { body.style.height = open ? '' : '0px'; return; }
+  const h = body.scrollHeight;
+  body.style.height = open ? '0px' : h + 'px';
+  body.offsetHeight;
+  body.style.height = open ? h + 'px' : '0px';
+  body.addEventListener('transitionend', () => { if (!body.classList.contains('shut')) body.style.height = ''; }, { once: true });
+}
+
+function foldable(parent, key, head) {
+  const body = el('div', 'fold');
+  head.classList.add('fh');
+  head.prepend(el('span', 'tw', '▸'));
+  head.dataset.fold = key;
+  head.onclick = () => {
+    const open = folded.has(key);
+    open ? folded.delete(key) : folded.add(key);
+    store.set('wa.folded', [...folded]);
+    setFold(head, body, open, true);
+  };
+  parent.append(head, body);
+  setFold(head, body, !folded.has(key), false);
+  return body;
+}
+
+// Opening a file unfolds the folders it sits in, so the selection is never hidden.
+function unfoldFor(path) {
+  const parts = path.split('/');
+  let changed = false;
+  for (let i = 1; i < parts.length; i++) { const k = parts.slice(0, i).join('/'); if (folded.delete(k)) changed = true; }
+  if (changed) store.set('wa.folded', [...folded]);
+}
 
 function renderTree() {
   const box = $('#tree');
   box.textContent = '';
   if (!tree) { box.appendChild(el('div', 'empty', '폴더를 연결하면 raw/, wiki/, _schema.md 가 만들어져요.')); return; }
   const pending = new Set(tree.pending || []);
-  const group = (title, hint) => { const d = el('div', 'grp'); d.append(el('b', null, title), ' ', el('span', 'dim', hint)); box.appendChild(d); };
-  const item = (f, label, cls) => {
+  const group = (key, title, hint) => { const d = el('div', 'grp'); d.append(el('b', null, title), ' ', el('span', 'dim', hint)); return foldable(box, key, d); };
+  const item = (parent, f, label, cls) => {
     const d = el('div', `item ${cls || ''}`);
     d.textContent = label;
     d.dataset.path = f.path;
     if (current && current.path === f.path) d.classList.add('sel');
     d.onclick = () => openFile(f.path);
-    box.appendChild(d);
+    parent.appendChild(d);
     return d;
   };
-  group('raw/', '원본, 읽기만');
+  const raw = group('raw', 'raw/', '원본, 읽기만');
   for (const f of tree.raw) {
     const name = f.path.replace(/^raw\//, '');
     if (f.convertible) {
-      const d = item(f, name + (f.converted ? '  → .md' : '  (변환 필요)'), f.converted ? 'dim' : 'warn');
+      const d = item(raw, f, name + (f.converted ? '  → .md' : '  (변환 필요)'), f.converted ? 'dim' : 'warn');
       if (!f.converted) { const b = el('button', 'mini', '변환'); b.onclick = async e => { e.stopPropagation(); b.textContent = '…'; const r = await window.wa.convert(f.path); if (!r.ok) alertLine(`변환 실패: ${r.error}`); }; d.appendChild(b); }
-    } else if (f.text) item(f, name + (pending.has(f.path) ? '  ← 정리 전' : ''), pending.has(f.path) ? 'new' : '');
+    } else if (f.text) item(raw, f, name + (pending.has(f.path) ? '  ← 정리 전' : ''), pending.has(f.path) ? 'new' : '');
   }
-  group('wiki/', '에이전트가 유지');
+  const wiki = group('wiki', 'wiki/', '에이전트가 유지');
   const dirs = new Map();
   for (const f of tree.wiki) {
     const rel = f.path.replace(/^wiki\//, '');
     const dir = rel.includes('/') ? rel.slice(0, rel.lastIndexOf('/')) : '';
-    if (dir && !dirs.has(dir)) { dirs.set(dir, true); box.appendChild(el('div', 'item dir', dir + '/')); }
-    item(f, (dir ? '    ' : '') + rel.slice(dir ? dir.length + 1 : 0).replace(/\.md$/, ''));
+    if (dir && !dirs.has(dir)) dirs.set(dir, foldable(wiki, 'wiki/' + dir, el('div', 'item dir', dir + '/')));
+    item(dir ? dirs.get(dir) : wiki, f, rel.slice(dir ? dir.length + 1 : 0).replace(/\.md$/, ''));
   }
-  if (!tree.wiki.length) box.appendChild(el('div', 'item dim', '아직 페이지 없음. 원본을 raw/에 넣고 「정리하기」'));
-  group('', '');
-  item({ path: '_schema.md' }, '_schema.md  온톨로지 한 장', 'schema');
+  if (!tree.wiki.length) wiki.appendChild(el('div', 'item dim', '아직 페이지 없음. 원본을 raw/에 넣고 「정리하기」'));
+  box.appendChild(el('div', 'grp'));
+  item(box, { path: '_schema.md' }, '_schema.md  온톨로지 한 장', 'schema');
 }
 
 /* ---------- document view ---------- */
@@ -80,8 +126,11 @@ const escapeAttr = escapeHtml;
 async function openFile(path, line) {
   const f = await window.wa.read(path);
   if (!f) return;
+  if (current?.path !== path) unfoldFor(path);
   current = f; editing = false;
-  $('#backGraph').hidden = fromGraph !== path;
+  showBackGraph();
+  if (graphSide && path.startsWith('wiki/') && path.endsWith('.md')) window.GraphView.select(pageId(path), graphPicked !== path);
+  graphPicked = null;
   $('#docPath').textContent = path;
   $('#docMeta').textContent = f.type ? `type: ${f.type}` : '';
   $('#editor').hidden = true; $('#doc').hidden = false;
@@ -268,14 +317,46 @@ $('#history').onclick = openHistory;
 
 /* ---------- graph view ---------- */
 
+const pageId = p => p.replace(/^wiki\//, '').replace(/\.md$/, '');
+const showBackGraph = () => { $('#backGraph').hidden = graphSide || !current || fromGraph !== current.path; };
+
+// Split mode: the graph takes the left part of the middle column, the page stays on the right.
+let splitPref = store.get('wa.graphSplit', false);
+let splitRatio = store.get('wa.graphRatio', 0.5);
+function setRatio(r) { splitRatio = Math.min(0.8, Math.max(0.2, r)); $('#main').style.setProperty('--gfr', `${splitRatio}fr`); $('#main').style.setProperty('--dfr', `${1 - splitRatio}fr`); }
+function placeGraph(side) {
+  const g = $('#graphView');
+  graphSide = side;
+  if (side) { $('#main').insertBefore(g, $('#docCol')); $('#main').insertBefore($('#splitter'), $('#docCol')); g.hidden = false; }
+  else { document.body.insertBefore(g, $('#status')); g.hidden = true; window.GraphView.select(null); }
+  $('#main').classList.toggle('split', side);
+  $('#splitter').hidden = !side;
+  $('#graphSplit').classList.toggle('on', splitPref);
+  $('#graphSplit').setAttribute('aria-pressed', String(splitPref));
+  $('#closeGraph').textContent = side ? '닫기' : '돌아가기';
+  showBackGraph();
+}
+function showGraph() {
+  if (splitPref) { closeOverlay(); placeGraph(true); }
+  else { placeGraph(false); openOverlay('#graphView'); }
+  window.GraphView.mount($('#graphCanvas'));
+}
+function closeGraph() { if (graphSide) placeGraph(false); else closeOverlay(); }
+
+function openPage(p) {
+  fromGraph = p;
+  if (graphSide) { graphPicked = p; openFile(p); return; }
+  closeOverlay(); openFile(p);
+}
+
 async function openGraph() {
   if (!root) { alertLine('먼저 폴더를 연결하세요.'); return; }
   const g = await window.wa.graph();
   if (!g) return;
-  openOverlay('#graphView');
+  showGraph();
   $('#graphSearch').value = ''; $('#graphOrphans').checked = true;
-  window.GraphView.mount($('#graphCanvas'));
-  const info = window.GraphView.load(g, p => { fromGraph = p; closeOverlay(); openFile(p); });
+  const info = window.GraphView.load(g, openPage);
+  if (graphSide && current?.path.startsWith('wiki/')) window.GraphView.select(pageId(current.path), true);
   $('#graphTitle').textContent = `페이지 ${info.nodes} · 링크 ${info.links} · 고아 ${info.orphans}`;
   const lg = $('#graphLegend'); lg.textContent = '';
   const count = {}; for (const n of g.nodes) count[n.group] = (count[n.group] || 0) + 1;
@@ -287,18 +368,33 @@ async function openGraph() {
     lg.appendChild(b);
   }
 }
-$('#graphBtn').onclick = openGraph;
-$('#closeGraph').onclick = closeOverlay;
+$('#graphBtn').onclick = () => (graphSide ? closeGraph() : openGraph());
+$('#closeGraph').onclick = closeGraph;
+// Switch between full screen and side by side without reloading: filters and zoom stay.
+$('#graphSplit').onclick = () => {
+  splitPref = !splitPref; store.set('wa.graphSplit', splitPref);
+  showGraph();
+  requestAnimationFrame(() => { if (graphSide && current?.path.startsWith('wiki/')) window.GraphView.select(pageId(current.path), true); else window.GraphView.fit(); });
+};
+setRatio(splitRatio);
+$('#splitter').addEventListener('pointerdown', e => {
+  const sp = e.currentTarget, g = $('#graphView').getBoundingClientRect(), d = $('#docCol').getBoundingClientRect();
+  sp.setPointerCapture(e.pointerId); sp.classList.add('drag');
+  const move = ev => setRatio((ev.clientX - g.left) / (d.right - g.left));
+  const up = () => { sp.removeEventListener('pointermove', move); sp.classList.remove('drag'); store.set('wa.graphRatio', splitRatio); };
+  sp.addEventListener('pointermove', move);
+  sp.addEventListener('pointerup', up, { once: true });
+});
+$('#splitter').ondblclick = () => { setRatio(0.5); store.set('wa.graphRatio', 0.5); };
 // Back from a page to the graph without reloading it: filters and zoom stay, the view centres on that page.
 function backToGraph() {
   if (!fromGraph) return;
-  openOverlay('#graphView');
-  window.GraphView.mount($('#graphCanvas'));
-  requestAnimationFrame(() => window.GraphView.focus(fromGraph.replace(/^wiki\//, '').replace(/\.md$/, '')));
+  showGraph();
+  requestAnimationFrame(() => (graphSide ? window.GraphView.select(pageId(fromGraph), true) : window.GraphView.focus(pageId(fromGraph))));
 }
 $('#backGraph').onclick = backToGraph;
 document.addEventListener('keydown', e => {
-  if (e.key !== 'g' || overlay || editing || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key !== 'g' || overlay || graphSide || editing || e.metaKey || e.ctrlKey || e.altKey) return;
   if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)) return;
   backToGraph();
 });
