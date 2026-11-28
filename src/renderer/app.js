@@ -8,6 +8,7 @@ let current = null;      // { path, text, backlinks, type }
 let editing = false;
 let overlay = null;
 let lastLint = null;
+let fromGraph = null;      // page opened from the graph, so the doc view can go back to it
 let agentBusy = false;
 const colors = {};
 
@@ -80,6 +81,7 @@ async function openFile(path, line) {
   const f = await window.wa.read(path);
   if (!f) return;
   current = f; editing = false;
+  $('#backGraph').hidden = fromGraph !== path;
   $('#docPath').textContent = path;
   $('#docMeta').textContent = f.type ? `type: ${f.type}` : '';
   $('#editor').hidden = true; $('#doc').hidden = false;
@@ -273,7 +275,7 @@ async function openGraph() {
   openOverlay('#graphView');
   $('#graphSearch').value = ''; $('#graphOrphans').checked = true;
   window.GraphView.mount($('#graphCanvas'));
-  const info = window.GraphView.load(g, p => { closeOverlay(); openFile(p); });
+  const info = window.GraphView.load(g, p => { fromGraph = p; closeOverlay(); openFile(p); });
   $('#graphTitle').textContent = `페이지 ${info.nodes} · 링크 ${info.links} · 고아 ${info.orphans}`;
   const lg = $('#graphLegend'); lg.textContent = '';
   const count = {}; for (const n of g.nodes) count[n.group] = (count[n.group] || 0) + 1;
@@ -287,6 +289,19 @@ async function openGraph() {
 }
 $('#graphBtn').onclick = openGraph;
 $('#closeGraph').onclick = closeOverlay;
+// Back from a page to the graph without reloading it: filters and zoom stay, the view centres on that page.
+function backToGraph() {
+  if (!fromGraph) return;
+  openOverlay('#graphView');
+  window.GraphView.mount($('#graphCanvas'));
+  requestAnimationFrame(() => window.GraphView.focus(fromGraph));
+}
+$('#backGraph').onclick = backToGraph;
+document.addEventListener('keydown', e => {
+  if (e.key !== 'g' || overlay || editing || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)) return;
+  backToGraph();
+});
 $('#graphFit').onclick = () => window.GraphView.fit();
 $('#graphSearch').addEventListener('input', e => window.GraphView.setQuery(e.target.value));
 $('#graphOrphans').onchange = e => window.GraphView.setOrphans(e.target.checked);

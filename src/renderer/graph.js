@@ -239,6 +239,13 @@
     mount(el) { if (!canvas) { setup(el); resize(); } if (!raf) draw(); },
     load,
     fit,
+    // centre on one page and light up its neighbours, used when coming back from that page
+    focus(id) {
+      const n = all.find(x => x.id === id); if (!n || n.x == null) return false;
+      const r = canvas.getBoundingClientRect();
+      view.k = Math.max(view.k, 1.4); view.x = r.width / 2 - n.x * view.k; view.y = r.height / 2 - n.y * view.k;
+      hover = n; dirty = true; return true;
+    },
     setQuery(q) { query = q.trim().toLowerCase(); applyFilter(false); },
     setOrphans(on) { showOrphans = on; applyFilter(false); },
     toggleGroup(g) { hiddenGroups.has(g) ? hiddenGroups.delete(g) : hiddenGroups.add(g); applyFilter(false); return !hiddenGroups.has(g); },
