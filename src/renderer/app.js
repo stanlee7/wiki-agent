@@ -294,7 +294,7 @@ function backToGraph() {
   if (!fromGraph) return;
   openOverlay('#graphView');
   window.GraphView.mount($('#graphCanvas'));
-  requestAnimationFrame(() => window.GraphView.focus(fromGraph));
+  requestAnimationFrame(() => window.GraphView.focus(fromGraph.replace(/^wiki\//, '').replace(/\.md$/, '')));
 }
 $('#backGraph').onclick = backToGraph;
 document.addEventListener('keydown', e => {
