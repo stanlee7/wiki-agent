@@ -64,3 +64,16 @@ npm start
 ## 라이선스
 
 MIT. 만든이 stanlee7.
+
+## Claude Code나 Codex에서 쓰기
+
+이 저장소는 플러그인이기도 해요. 명령과 규칙을 알려 주는 스킬, 그리고 로컬 MCP 서버가 들어 있어요.
+
+```bash
+# Claude Code
+/plugin install wiki-agent --marketplace stanlee7/wiki-agent
+# SKILL.md를 읽는 에이전트
+npx skills add stanlee7/wiki-agent
+```
+
+먼저 서버를 켜 두세요(`node bin/wiki.js <폴더> serve --port 7789` 또는 앱 실행). 그래야 wiki MCP 도구가 연결돼요.

@@ -55,6 +55,19 @@ agy mcp add wiki http://127.0.0.1:7789/mcp
 
 Try it on the sample company: connect `samples/hanbit` (copy it first; the agent writes into it), press **정리하기**, approve the pages, then ask 「한라모터스에 11월에 뭘 납품하기로 했고 지금 문제가 뭐야?」.
 
+## Use it from Claude Code or Codex
+
+The repo is also a plugin: a skill that teaches the agent the commands and rules, plus the local MCP server.
+
+```bash
+# Claude Code
+/plugin install wiki-agent --marketplace stanlee7/wiki-agent
+# Any agent that reads SKILL.md
+npx skills add stanlee7/wiki-agent
+```
+
+Start the server first (`node bin/wiki.js <folder> serve --port 7789`, or open the app) so the `wiki` MCP tools connect.
+
 ## Terminal mode (no window)
 
 The same wiki, MCP server and agent runner, for scripts, schedules and agents that live in a terminal. Writes are approved automatically and logged in `_log/`; keep the folder in git and review the diff.

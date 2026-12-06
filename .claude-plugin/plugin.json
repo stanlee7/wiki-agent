@@ -1,0 +1,10 @@
+{
+  "name": "wiki-agent",
+  "description": "Search and maintain a cited Markdown wiki from your documents. Every sentence links to its source line, every write goes through approval.",
+  "version": "0.1.0",
+  "author": { "name": "Stan Lee", "url": "https://github.com/stanlee7" },
+  "homepage": "https://github.com/stanlee7/wiki-agent",
+  "repository": "https://github.com/stanlee7/wiki-agent",
+  "license": "MIT",
+  "keywords": ["wiki", "knowledge-base", "mcp", "obsidian", "citations"]
+}

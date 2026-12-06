@@ -1,0 +1,20 @@
+{
+  "name": "wiki-agent",
+  "version": "0.1.0",
+  "description": "Search and maintain a cited Markdown wiki from your documents.",
+  "author": { "name": "Stan Lee", "url": "https://github.com/stanlee7" },
+  "homepage": "https://github.com/stanlee7/wiki-agent",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Wiki Agent",
+    "shortDescription": "Cited Markdown wiki from your documents",
+    "longDescription": "Point it at a folder, drop sources into raw/, and the agent builds wiki pages where every sentence cites its source line. Writes go through the wiki MCP and are logged.",
+    "developerName": "Stan Lee",
+    "category": "Productivity",
+    "capabilities": ["Read", "Write"],
+    "defaultPrompt": ["Search my wiki for a client and show the source lines"],
+    "websiteURL": "https://github.com/stanlee7/wiki-agent"
+  },
+  "keywords": ["wiki", "knowledge-base", "mcp", "citations"]
+}

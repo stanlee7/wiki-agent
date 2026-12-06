@@ -1,0 +1,7 @@
+{
+  "name": "wiki-agent",
+  "owner": { "name": "Stan Lee", "url": "https://github.com/stanlee7" },
+  "plugins": [
+    { "name": "wiki-agent", "source": "./", "description": "Cited Markdown wiki from your documents, with a skill and the local MCP server." }
+  ]
+}
